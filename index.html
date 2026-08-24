@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dan Zheng — three production AI systems architected end-to-end, with the key trade-off behind each.">
+<meta name="robots" content="noindex, nofollow">
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0}</style>
+<title>Three Production AI Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+  :root {
+    --ground:        #fbfaf7;
+    --surface:       #ffffff;
+    --ink:           #1c1b19;
+    --ink-2:         #4c4a45;
+    --ink-3:         #7d7a73;
+    --rule:          #e3e0d8;
+    --rule-soft:     #efece6;
+    --accent:        #8b4a2b;
+
+    --s1:            #2e5f8a;
+    --s1-wash:       #eff4f9;
+    --s2:            #2a7f6f;
+    --s2-wash:       #edf6f4;
+    --s3:            #866328;
+    --s3-wash:       #f7f3e9;
+
+    --shadow:        0 1px 2px rgba(28,27,25,.04), 0 8px 24px -12px rgba(28,27,25,.10);
+
+    --measure: 66ch;
+    --pad: clamp(1.25rem, 4vw, 3.25rem);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #16171a;
+      --surface:     #1d1f23;
+      --ink:         #eceae5;
+      --ink-2:       #b3b0a8;
+      --ink-3:       #86837c;
+      --rule:        #32343a;
+      --rule-soft:   #26282d;
+      --accent:      #d08d63;
+
+      --s1:          #7fabd6;
+      --s1-wash:     #1c2530;
+      --s2:          #5cb9a6;
+      --s2-wash:     #17262a;
+      --s3:          #cba75e;
+      --s3-wash:     #272216;
+
+      --shadow:      0 1px 2px rgba(0,0,0,.30), 0 10px 28px -14px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #16171a;
+    --surface:     #1d1f23;
+    --ink:         #eceae5;
+    --ink-2:       #b3b0a8;
+    --ink-3:       #86837c;
+    --rule:        #32343a;
+    --rule-soft:   #26282d;
+    --accent:      #d08d63;
+
+    --s1:          #7fabd6;
+    --s1-wash:     #1c2530;
+    --s2:          #5cb9a6;
+    --s2-wash:     #17262a;
+    --s3:          #cba75e;
+    --s3-wash:     #272216;
+
+    --shadow:      0 1px 2px rgba(0,0,0,.30), 0 10px 28px -14px rgba(0,0,0,.55);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: var(--pad) var(--pad) 4rem; }
+
+  /* ---------- masthead ---------- */
+  .mast { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: flex-end;
+          justify-content: space-between; padding-bottom: 1.5rem;
+          border-bottom: 2px solid var(--ink); }
+  .mast h1 {
+    font-family: Newsreader, Georgia, "Times New Roman", serif;
+    font-weight: 600; font-size: clamp(2.1rem, 5.5vw, 3.1rem);
+    line-height: 1.02; letter-spacing: -.015em; margin: 0 0 .35rem;
+    text-wrap: balance;
+  }
+  .mast .role { font-size: clamp(.95rem, 2.2vw, 1.08rem); font-weight: 600; color: var(--accent); margin: 0 0 .3rem; }
+  .mast .tag { font-family: Newsreader, Georgia, serif; font-style: italic;
+               font-size: clamp(.95rem, 2.2vw, 1.05rem); color: var(--ink-2); margin: 0; max-width: 46ch; text-wrap: balance; }
+  .contact { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+             font-size: .74rem; line-height: 1.9; color: var(--ink-3); text-align: right; }
+  .contact a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .contact a:hover, .contact a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+  @media (max-width: 640px) { .contact { text-align: left; } }
+
+  .lede { margin: 2rem 0 .5rem; max-width: var(--measure); font-size: 1.02rem; color: var(--ink-2); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+  .legend { margin: .6rem 0 0; max-width: var(--measure); font-size: .82rem; color: var(--ink-3); }
+  .lg-key { color: var(--ink-2); font-weight: 600; border: 1px solid var(--ink-3); border-radius: 3px; padding: 0 .3em; }
+  .lg-sub { color: var(--ink-3); border: 1px dashed var(--ink-3); border-radius: 3px; padding: 0 .3em; }
+
+  /* ---------- system section ---------- */
+  .system { margin-top: 3.25rem; }
+  .system + .system { padding-top: 3.25rem; border-top: 1px solid var(--rule); }
+
+  .kicker {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: .68rem; font-weight: 500; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--hue); margin-bottom: .55rem;
+  }
+  .system h2 {
+    font-family: Newsreader, Georgia, serif; font-weight: 600;
+    font-size: clamp(1.35rem, 3.4vw, 1.72rem); line-height: 1.2;
+    margin: 0 0 .3rem; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .sub { font-family: Newsreader, Georgia, serif; font-style: italic;
+         color: var(--ink-3); font-size: .98rem; margin: 0 0 1.6rem; }
+
+  .body-grid { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2rem 2.5rem; align-items: start; }
+  @media (max-width: 820px) { .body-grid { grid-template-columns: 1fr; gap: 1.75rem; } }
+
+  .stats { display: grid; gap: 1.1rem; }
+  @media (max-width: 820px) { .stats { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem 1.5rem; } }
+  .stat { border-left: 2px solid var(--hue); padding-left: .85rem; }
+  .stat .v {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; color: var(--ink);
+  }
+  .stat .l { font-size: .82rem; color: var(--ink-2); margin-top: .25rem; }
+
+  /* ---------- flow ---------- */
+  .flow-scroll { overflow-x: auto; padding-bottom: .35rem; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(9.5rem, 1fr)); gap: .55rem; min-width: 40rem; }
+  @media (max-width: 820px) { .flow { grid-template-columns: 1fr; min-width: 0; gap: .9rem; } .flow-scroll { overflow-x: visible; } }
+
+  .col { display: flex; flex-direction: column; gap: .45rem; position: relative; }
+  .col .cap {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: .63rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); text-align: center; margin-bottom: .15rem;
+  }
+  @media (max-width: 820px) { .col .cap { text-align: left; } }
+
+  .node {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 5px; padding: .55rem .6rem;
+    font-size: .805rem; line-height: 1.35; text-align: center; color: var(--ink-2);
+  }
+  @media (max-width: 820px) { .node { text-align: left; } }
+  .node.key { background: var(--wash); border-color: var(--hue); color: var(--ink); font-weight: 600; }
+
+  /* items that belong *inside* the component above them */
+  .parts { display: flex; flex-direction: column; gap: .35rem; margin-left: .95rem; position: relative; }
+  .parts::before {
+    content: ""; position: absolute; left: -.5rem; top: -.2rem; bottom: 1.05rem;
+    width: 1px; background: var(--rule);
+  }
+  .parts .node {
+    font-size: .745rem; text-align: left; padding: .4rem .55rem;
+    background: transparent; border-style: dashed; color: var(--ink-3);
+  }
+  .parts .node::before {
+    content: ""; position: absolute; left: -.5rem; width: .5rem; height: 1px; background: var(--rule);
+    transform: translateY(.75rem);
+  }
+  .parts .node { position: relative; }
+
+  /* connector arrows between columns (desktop) */
+  .col:not(:last-child)::after {
+    content: "";
+    position: absolute; top: 50%; right: -.55rem; width: .55rem; height: 1px;
+    background: var(--rule);
+  }
+  @media (max-width: 820px) { .col:not(:last-child)::after { display: none; } }
+
+  /* ---------- decision + loop ---------- */
+  .decision {
+    margin-top: 1.5rem; padding: .9rem 1.1rem;
+    background: var(--wash); border-left: 3px solid var(--hue); border-radius: 0 5px 5px 0;
+    font-size: .88rem; line-height: 1.5; color: var(--ink-2); max-width: 88ch;
+  }
+  .decision b { color: var(--ink); font-weight: 700; }
+  .decision .lbl {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: .64rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--hue); display: block; margin-bottom: .35rem;
+  }
+  .loop { margin-top: .85rem; font-size: .8rem; color: var(--ink-3); }
+
+  /* ---------- footer ---------- */
+  .foot { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule);
+          font-size: .78rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+
+  a:focus-visible, .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .system { animation: rise .5s ease-out both; }
+    .system:nth-of-type(2) { animation-delay: .06s; }
+    .system:nth-of-type(3) { animation-delay: .12s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div>
+      <h1>Dan Zheng</h1>
+      <p class="role">AI Solutions Architect — Conversational AI Agents · RAG · GenAI</p>
+      <p class="tag">Works like a founder — taking AI from zero to production inside publicly listed groups.</p>
+    </div>
+    <div class="contact">
+      Taipei, TW · +886-908-693-112<br>
+      <a href="mailto:mizk12238@gmail.com">mizk12238@gmail.com</a><br>
+      <a href="https://www.linkedin.com/in/dan-zheng-946965104/">linkedin.com/in/dan-zheng-946965104</a>
+    </div>
+  </header>
+
+  <p class="lede">Three systems I designed and shipped end&#8209;to&#8209;end — with the <strong>trade-off behind each one</strong>, which is usually the part that matters.</p>
+  <p class="legend">Each diagram reads left to right as a pipeline. Within a stage, a <span class="lg-key">solid box</span> is the component that stage is built on; <span class="lg-sub">dashed items beneath it</span> are what it holds or does.</p>
+
+  <!-- ══════════ 1 ══════════ -->
+  <section class="system" style="--hue: var(--s1); --wash: var(--s1-wash);">
+    <div class="kicker">Enterprise AI Agents</div>
+    <h2>Conversational AI for a 60-person FMCG enterprise</h2>
+    <p class="sub">DR.WU · forward-deployed engagement · strategy to production in four months</p>
+
+    <div class="body-grid">
+      <div class="stats">
+        <div class="stat"><div class="v">~USD 315K<span style="font-size:.72em">/mo</span></div><div class="l">added revenue from campaign-inventory forecasting</div></div>
+        <div class="stat"><div class="v">−60%</div><div class="l">inference cost, via routing and serving optimization</div></div>
+        <div class="stat"><div class="v">+30%</div><div class="l">operational efficiency across daily workflows</div></div>
+        <div class="stat"><div class="v">86%</div><div class="l">user satisfaction, internal and customer-facing</div></div>
+      </div>
+
+      <div>
+        <div class="flow-scroll">
+          <div class="flow">
+            <div class="col">
+              <div class="cap">Channels</div>
+              <div class="node">Web &amp; LINE chatbots (2C + 2B)</div>
+              <div class="node">Social media</div>
+              <div class="node">In-store digital human</div>
+              <div class="node">Internal productivity assistant</div>
+            </div>
+            <div class="col">
+              <div class="cap">Intent Layer</div>
+              <div class="node">Dialogue-mode classification</div>
+              <div class="node">User-intent mining</div>
+              <div class="node">Purchase &amp; action guidance</div>
+            </div>
+            <div class="col">
+              <div class="cap">LLM Core</div>
+              <div class="node key">GPT-4o + RAG over enterprise knowledge bases</div>
+              <div class="parts">
+                <div class="node">Fine-tuned Llama response adapters</div>
+                <div class="node">Per-audience knowledge partitioning</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Enterprise via MCP</div>
+              <div class="node">ERP · Inventory</div>
+              <div class="node">Accounting · Billing</div>
+              <div class="node">Notifications · CDP profiles</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="decision">
+          <span class="lbl">Key decision</span>
+          Intent classification runs <b>before</b> any expensive LLM call, and each audience — 2B clinics, 2C users, internal staff — routes to its own knowledge partition on one shared platform, preventing leakage between them. High-volume response shaping moved from GPT-4o to fine-tuned Llama adapters; that trade is where the −60% inference cost comes from.
+        </div>
+        <p class="loop">Evaluation frameworks and deployment standards left behind — the organization operates and extends the platform independently.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 2 ══════════ -->
+  <section class="system" style="--hue: var(--s2); --wash: var(--s2-wash);">
+    <div class="kicker">Recommendation Serving</div>
+    <h2>Large-scale recommendation platform</h2>
+    <p class="sub">Showyou · personally architected 80%+ of the production platform</p>
+
+    <div class="body-grid">
+      <div class="stats">
+        <div class="stat"><div class="v">17% CTR</div><div class="l">average — 3.4× Xiaohongshu's ~5% platform average, above the ~10% ceiling of its best posts</div></div>
+        <div class="stat"><div class="v">~USD 630K</div><div class="l">revenue in the first two months after launch</div></div>
+        <div class="stat"><div class="v">30k+</div><div class="l">personalized recommendations daily, +80% engagement</div></div>
+      </div>
+
+      <div>
+        <div class="flow-scroll">
+          <div class="flow">
+            <div class="col">
+              <div class="cap">Offline Ranking</div>
+              <div class="node key">Batch ranking pipelines (warehouse SQL)</div>
+              <div class="parts">
+                <div class="node">Personalized feeds · hot pools</div>
+                <div class="node">Pre-blended candidate slates</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Hot Serving Cache</div>
+              <div class="node key">Low-latency cache layer</div>
+              <div class="parts">
+                <div class="node">Personal window · popular · mix</div>
+                <div class="node">Served-dedup / exhaustion state</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Serving API</div>
+              <div class="node key">Autoscaling serverless API</div>
+              <div class="parts">
+                <div class="node">Lightweight online rerank</div>
+                <div class="node">Layered fallback chain</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Product</div>
+              <div class="node key">In-app personalized feed</div>
+              <div class="parts">
+                <div class="node">Conversational agent console for ad-ops teams</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="decision">
+          <span class="lbl">Key decision</span>
+          Ranking is precomputed offline into pre-blended slates; the API serves from hot cache with only a lightweight online rerank, degrading through a layered fallback — <b>personal window → last-good → popular</b>. Full personalization at feed latency, zero online model-inference cost, and graceful behavior when the cache fails.
+        </div>
+        <p class="loop">Impression and click logs → offline replay · A/B testing · grid-search tuning → next ranking cycle.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 3 ══════════ -->
+  <section class="system" style="--hue: var(--s3); --wash: var(--s3-wash);">
+    <div class="kicker">LLM Evaluation &amp; Routing</div>
+    <h2>Automated LLM evaluation and cost-aware model routing</h2>
+    <p class="sub">KKCompany · patent filed 2024 · basis of group-wide LLM selection standards</p>
+
+    <div class="body-grid">
+      <div class="stats">
+        <div class="stat"><div class="v">~1%</div><div class="l">of equivalent managed-cloud cost for self-hosted multimodal AI platforms</div></div>
+        <div class="stat"><div class="v">30k+</div><div class="l">daily active AI users served on routed models</div></div>
+        <div class="stat"><div class="v">2024</div><div class="l">patent filing — LLM task-difficulty profiling methodology</div></div>
+      </div>
+
+      <div>
+        <div class="flow-scroll">
+          <div class="flow">
+            <div class="col">
+              <div class="cap">Inputs</div>
+              <div class="node">New LLM endpoint deployed</div>
+              <div class="node">Goal → prompt analyzer → typed subtasks + metrics + corpus</div>
+            </div>
+            <div class="col">
+              <div class="cap">Model Evaluator</div>
+              <div class="node key">Auto-triggered evaluation runs</div>
+              <div class="parts">
+                <div class="node">Task-specific metrics (P/R/F1, LLM-preference, similarity)</div>
+                <div class="node">Cost recorded per run</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Aggregation</div>
+              <div class="node key">Score aggregator → scaled scores</div>
+              <div class="parts">
+                <div class="node">Task &amp; goal difficulty scoring</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="cap">Output</div>
+              <div class="node key">Per-model LLM profile (quality × cost)</div>
+              <div class="parts">
+                <div class="node">Cost-aware model selection &amp; routing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="decision">
+          <span class="lbl">Key decision</span>
+          Model choice becomes a <b>lookup</b> rather than a per-project judgment call. Every new endpoint auto-triggers evaluation against typed subtasks, aggregating into a quality × cost profile per model — so routing stays defensible and current as the LLM landscape shifts weekly, instead of being re-litigated by every team.
+        </div>
+        <p class="loop">Patent filed 2024 — methodology adopted as the group-wide LLM selection standard.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Diagrams are simplified abstractions of production systems; proprietary identifiers and implementation details are intentionally omitted.</span>
+    <span>Dan Zheng · 2026</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
