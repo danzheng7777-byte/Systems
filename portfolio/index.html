@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dan Zheng: AI case studies, from research insight to production system to business result.">
+<meta name="robots" content="noindex, nofollow">
+<title>Dan Zheng Case Studies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a portfolio a hiring manager scans before a final round
+   IDEA a precision instrument: every case reads left to right, research insight -> production system -> business reading
+   PICTURE the opening "readout": four rows, each a case drawn as insight -> system -> measured result, result as the big figure
+   COLOUR aluminium ground, black ink, one orange pointer for results; night #141517
+   TYPE Geist 600 display + Geist text
+   LAYOUT laptop: title band, full-width readout, then each case = text left, mechanism drawing right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1e21);--ink:light-dark(#111214,#ececee);--mute:light-dark(#555960,#a3a7ad);--line:light-dark(#c9cbcf,#34363b);--acc:#ff4f00;--acc2:light-dark(#ffe1d2,#3a2116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:600;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px;font-weight:600}
+h3{font-size:16px;margin:18px 0 4px;font-weight:600}
+p{margin:0 0 10px}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.who{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-size:15px;color:var(--mute)}
+.who b{color:var(--ink);font-weight:600}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.readout{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rhead,.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:14px 20px;align-items:center}
+.rhead{font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-block:10px}
+.row{border-bottom:1px solid var(--line);text-decoration:none}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--acc2)}
+.case{font-weight:600}
+.case small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.arrow{position:relative;padding-right:22px}
+.arrow::after{content:"→";position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--acc)}
+.big{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-.02em;color:var(--acc);line-height:1;white-space:nowrap}
+.big small{display:block;font-size:13px;color:var(--mute);font-weight:400;letter-spacing:0;margin-top:4px;white-space:normal}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:22px}
+.stat{border-top:2px solid var(--ink);padding-top:8px}
+.stat b{display:block;font-size:28px;letter-spacing:-.02em;font-weight:600}
+.stat span{font-size:14px;color:var(--mute)}
+.cs{border-top:1px solid var(--line)}
+.cs .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.tag{font-size:14px;color:var(--mute);margin-bottom:14px}
+.steps h3{display:flex;gap:10px;align-items:baseline}
+.steps h3 i{font-style:normal;font-size:13px;color:var(--acc);font-weight:600;min-width:5.5em}
+.steps p{color:var(--ink)}
+.result{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px}
+.result b{display:block;font-size:26px;letter-spacing:-.02em;color:var(--acc);line-height:1.1}
+.result span{font-size:13.5px;opacity:.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;position:sticky;top:16px}
+.panel .cap{font-size:13.5px;color:var(--mute);margin-top:10px}
+.frames{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;margin-bottom:12px}
+.frames div,.nine div{aspect-ratio:16/10;border-radius:2px;background:color-mix(in srgb,var(--ink) calc(var(--t)*1%),var(--card));display:grid;place-items:center;font-size:11px;color:var(--bg)}
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:min(260px,70%);margin:10px auto;border:2px solid var(--acc);padding:3px;border-radius:4px}
+.nine div{font-size:12px}
+.flowdown{text-align:center;color:var(--acc);font-size:20px;line-height:1}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--bg)}
+.center{text-align:center}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:14px;background:var(--line);border-radius:3px;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}
+.bars .t i.a{background:var(--acc)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.route{display:grid;gap:8px}
+.route .r{display:grid;grid-template-columns:minmax(0,1fr) 1.4em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.route .r div{border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--bg)}
+.route .r .m{border-color:var(--ink)}
+.route .r span{color:var(--acc);text-align:center}
+.pipe{display:grid;gap:6px}
+.pipe div{border-left:3px solid var(--ink);padding:6px 10px;background:var(--bg);border-radius:0 6px 6px 0;font-size:14px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;font-size:13px}
+.tiers div{border-radius:6px;padding:8px;text-align:center}
+.tiers .lo{background:var(--acc2)}.tiers .md{background:color-mix(in srgb,var(--acc) 45%,var(--card))}.tiers .hi{background:var(--acc);color:#fff}
+.tiers b{display:block;font-size:14px}
+.pubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px}
+.pub{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.pub .st{font-size:13px;color:var(--acc);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:760px){.rhead{display:none}.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}.row .ins,.row .sys{grid-column:1/-1;font-size:14.5px}.row .ins{order:2}.row .sys{order:3}.row .case{order:0}.row .big{order:1;text-align:right}.arrow::after{display:none}.arrow{padding-right:0}.cs .grid{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Research that ships, measured in business results</h1>
+  <p class="lede">Four case studies from 10+ years leading AI teams, plus a working AIGC prototype. Each one reads the same way: the business problem, the research insight that cracked it, the production trade-offs, and what it was worth.</p>
+  <div class="who"><b>Dan Zheng</b><span>AIGC &amp; Multimodal AI Lead</span><span>Taipei, open to Singapore</span><span>mizk12238@gmail.com</span></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="readout" role="table" aria-label="Case study summary">
+   <div class="rhead" role="row"><span>Case</span><span>Research insight</span><span>Production system</span><span>Measured result</span></div>
+   <a class="row" href="#nine-grid" role="row"><div class="case">Nine-grid keyframes<small>KKCompany · video AI</small></div><div class="ins arrow">Pack time into space: nine keyframes in one image give a multimodal model motion context in a single call</div><div class="sys arrow">Patented compression + quantized self-hosted serving over a library of hundreds of thousands of videos</div><div class="big">~1/100<small>of managed-cloud cost</small></div></a>
+   <a class="row" href="#evaluation" role="row"><div class="case">Evaluation &amp; routing<small>KKCompany · model selection</small></div><div class="ins arrow">Quality depends on task difficulty, so measure difficulty first and match the model to it</div><div class="sys arrow">Auto-triggered, multi-dimensional evaluation on every new endpoint, with cost-aware routing</div><div class="big">Group<small>standard for model selection (2024 patent)</small></div></a>
+   <a class="row" href="#distillation" role="row"><div class="case">Distill + align<small>DR.WU · post-training</small></div><div class="ins arrow">Most traffic is routine: teach a small model the large one's behavior, then align it to what users actually prefer</div><div class="sys arrow">Intent routing, LoRA-tuned Llama trained on GPT-4o outputs plus user-feedback preferences</div><div class="big">−60%<small>inference cost at 86% satisfaction</small></div></a>
+   <a class="row" href="#grounding" role="row"><div class="case">Grounded generation<small>China Times · newsroom</small></div><div class="ins arrow">Trust sources, not generations: every claim must point to evidence, and risk decides how much a human sees</div><div class="sys arrow">Claim → source → verify → verdict pipeline with risk-tiered editor review</div><div class="big">+30%<small>editorial output, 200+ articles a day</small></div></a>
+   <a class="row" href="#video-reward" role="row"><div class="case">Video reward model<small>Independent project · AIGC</small></div><div class="ins arrow">Judge each failure mode separately and cheaply, reusing the nine-grid and multi-dimensional evaluation</div><div class="sys arrow">ComfyUI generation → nine-grid judge → four scores → reward; borderline clips become preference data</div><div class="big">90.1%<small>ranking agreement, synthetic test set</small></div></a>
+  </div>
+  <div class="lead" aria-label="Team leadership">
+   <div class="stat"><b>5 → 25</b><span>engineers at BenQ, three sub-teams</span></div>
+   <div class="stat"><b>~15</b><span>person AI team at KKCompany</span></div>
+   <div class="stat"><b>Near-zero</b><span>attrition on both teams</span></div>
+   <div class="stat"><b>60</b><span>person program at DR.WU (5 FTE + 55 vendor)</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band cs" id="nine-grid">
+ <div class="wrap grid">
+  <div>
+   <h2>Video understanding at 1/100 of the cost</h2>
+   <div class="tag">KKCompany · Head of AI &amp; Data Science · patented method</div>
+   <div class="steps">
+    <h3><i>Problem</i>Per-frame AI over a huge video library does not pay for itself</h3>
+    <p>Sports and media customers needed highlight detection, scoring-event recognition and performance segmentation across a library of hundreds of thousands of videos. Sending frames one by one to managed multimodal APIs made every feature a cost problem before it was a product.</p>
+    <h3><i>Insight</i>Time can be laid out in space</h3>
+    <p>A model looking at a single frame cannot see motion. Nine keyframes tiled into one 3×3 image can. One call now carries temporal context that used to take nine, and the model reasons about sequence the way a person scans a contact sheet.</p>
+    <h3><i>Method</i>Keyframe selection, grid packing, temporal segmentation</h3>
+    <p>Select keyframes per segment, pack them into the nine-grid, run multimodal recognition, then stitch segment-level outputs into highlights and performance segments.</p>
+    <h3><i>Trade-offs</i>Resolution per tile versus context per call</h3>
+    <p>Smaller tiles lose detail; fewer tiles lose motion. The nine-grid layout balances the two. Serving moved to quantized, self-hosted models on cloud GPUs so cost scaled with usage, not vendor pricing.</p>
+   </div>
+   <div class="result"><div><b>~1/100</b><span>of managed-cloud cost</span></div><div><b>+60%</b><span>content production efficiency</span></div><div><b>30,000+</b><span>daily active AI users served</span></div><div><b>300+</b><span>commercial leads, IBC 2023–24</span></div></div>
+  </div>
+  <aside class="panel" aria-label="Nine-grid diagram">
+   <div class="frames" id="frames"></div>
+   <div class="flowdown">↓</div>
+   <div class="nine" id="nine"></div>
+   <div class="flowdown">↓</div>
+   <p class="center"><span class="chip">one multimodal call</span> → <span class="chip">event + segment</span></p>
+   <p class="cap">Nine moments of a play become one image. The same trick makes a cheap, scalable judge for generated video: score temporal consistency across a clip in one pass.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band cs" id="evaluation">
+ <div class="wrap grid">
+  <div>
+   <h2>Choosing models by difficulty, not by size</h2>
+   <div class="tag">KKCompany · 2024 patent · adopted group-wide</div>
+   <div class="steps">
+    <h3><i>Problem</i>Every new model started an argument</h3>
+    <p>Teams defaulted to the largest model, quality claims were anecdotal, and each new endpoint meant a fresh round of manual comparison. Cost grew with no shared way to say what was good enough.</p>
+    <h3><i>Insight</i>Quality is a function of task difficulty</h3>
+    <p>A small model is excellent on easy tasks and fails on hard ones. Profile the difficulty of each task, keep a test set per task, and the right model becomes a measurement instead of a debate.</p>
+    <h3><i>Method</i>Multi-dimensional evaluation that runs itself</h3>
+    <p>Difficulty profiling, per-task test sets scored on several dimensions, and evaluation that triggers automatically when any new model endpoint appears. Results feed a cost-aware router.</p>
+    <h3><i>Trade-offs</i>Coverage versus evaluation cost</h3>
+    <p>Evaluation itself costs compute, so the harness is designed to stay cheap enough to run on every new endpoint, not just on major releases.</p>
+   </div>
+   <div class="result"><div><b>Patent</b><span>2024</span></div><div><b>Group-wide</b><span>model-selection standard</span></div><div><b>Every</b><span>new endpoint evaluated automatically</span></div></div>
+  </div>
+  <aside class="panel" aria-label="Routing diagram">
+   <div class="route">
+    <div class="r"><div>FAQ answer · easy</div><span>→</span><div class="m">small model</div></div>
+    <div class="r"><div>Summary · medium</div><span>→</span><div class="m">mid model</div></div>
+    <div class="r"><div>Multi-step reasoning · hard</div><span>→</span><div class="m">frontier model</div></div>
+   </div>
+   <p class="cap">Illustrative tasks. For video generation, the same structure becomes a multi-dimensional reward model: temporal consistency, identity consistency, camera accuracy and aesthetics, each scored and weighted against cost per accepted clip.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band cs" id="distillation">
+ <div class="wrap grid">
+  <div>
+   <h2>Distilling a frontier model, then aligning it to users</h2>
+   <div class="tag">DR.WU · Group CTO · post-training in production</div>
+   <div class="steps">
+    <h3><i>Problem</i>GPT-4o on every request was too expensive to scale</h3>
+    <p>A knowledge assistant for staff and clinic customers handled high volumes of similar questions. Quality was good; the bill was not.</p>
+    <h3><i>Insight</i>Routine traffic does not need a frontier model</h3>
+    <p>Route by intent first. For the routine majority, teach a small model the large model's behavior, then let real user feedback decide which answers are better.</p>
+    <h3><i>Method</i>Intent routing, LoRA distillation, preference alignment</h3>
+    <p>An intent classifier sits ahead of expensive calls. A Llama model is LoRA-fine-tuned on GPT-4o outputs, then aligned with preference signals from user feedback. Knowledge is partitioned per audience so customer and staff data never mix.</p>
+    <h3><i>Research</i>Making small-model LoRA cheaper and better</h3>
+    <p>This line of work continues in a paper under review at IEEE Computational Intelligence Letters: latent-distribution-guided LoRA, which lifts accuracy and coverage of small LLMs at low tuning cost.</p>
+   </div>
+   <div class="result"><div><b>−60%</b><span>inference cost</span></div><div><b>86%</b><span>user satisfaction</span></div><div><b>4 months</b><span>strategy to production, 60-person program</span></div></div>
+  </div>
+  <aside class="panel" aria-label="Cost comparison">
+   <div class="bars">
+    <div class="b"><span>GPT-4o only</span><div class="t"><i style="width:100%"></i></div><span class="v">100</span></div>
+    <div class="b"><span>Routed + distilled</span><div class="t"><i class="a" style="width:40%"></i></div><span class="v">40</span></div>
+   </div>
+   <p class="cap">Relative inference cost. Pipeline: GPT-4o teacher outputs + user-feedback preference pairs → LoRA on Llama → intent router decides who answers.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band cs" id="grounding">
+ <div class="wrap grid">
+  <div>
+   <h2>Generation editors can trust</h2>
+   <div class="tag">China Times Group · Principal Data Scientist · in production</div>
+   <div class="steps">
+    <h3><i>Problem</i>In news, one hallucination costs more than the tool saves</h3>
+    <p>Editors needed help checking facts and proofreading at volume, but a confident wrong answer in print damages the newsroom. A general chat assistant could not be trusted with that.</p>
+    <h3><i>Insight</i>Trust sources, not generations</h3>
+    <p>Every claim the system makes must point to evidence. How much a human sees should depend on risk, not on a blanket rule.</p>
+    <h3><i>Method</i>A grounding layer with tracing</h3>
+    <p>Claims are extracted, searched, verified against sources and returned as structured verdicts. Each run is traced and evaluated, and results route to risk tiers.</p>
+    <h3><i>Trade-offs</i>Visibility over convenience</h3>
+    <p>We kept the workflow on our own workbench instead of an off-the-shelf enterprise assistant, because without usage visibility the workflow cannot be measured or improved.</p>
+   </div>
+   <div class="result"><div><b>200+</b><span>articles checked a day</span></div><div><b>~30%</b><span>higher editorial output</span></div></div>
+  </div>
+  <aside class="panel" aria-label="Grounding pipeline">
+   <div class="pipe"><div>Extract claims</div><div>Search sources</div><div>Verify claim against evidence</div><div>Structured verdict with citations</div></div>
+   <div class="tiers"><div class="lo"><b>Low risk</b>ships automatically</div><div class="md"><b>Medium</b>editor approves</div><div class="hi"><b>High</b>human decides</div></div>
+   <p class="cap">The same pattern applies to generated video: automatic checks gate the easy cases, humans spend their time where preference data is most valuable.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band cs" id="video-reward">
+ <div class="wrap grid">
+  <div>
+   <h2>A reward model for generated video</h2>
+   <div class="tag">Independent project · working prototype on synthetic clips · <a href="../video-reward-demo/">open the interactive demo</a></div>
+   <div class="steps">
+    <h3><i>Problem</i>Generation outpaces judgement</h3>
+    <p>Video generation teams can produce clips far faster than people can review them, and a single quality score hides why a clip fails: a face that drifts, motion that jumps, a camera move that ignores the prompt.</p>
+    <h3><i>Insight</i>Score each failure on its own, at a fraction of the cost</h3>
+    <p>The nine-grid packs a clip's timeline into one image, so a multimodal judge sees motion in a single call. The multi-dimensional evaluation turns each failure mode into its own score, so the reward says what to fix, not just whether to reject.</p>
+    <h3><i>Method</i>Generate, judge, reward, align</h3>
+    <p>Clips are generated in ComfyUI with Flux and open video models, using a LoRA-trained character so identity can be checked. Each clip is packed into a nine-grid and scored on four dimensions, then combined into a weighted reward. Borderline clips go to human pairwise comparison; those pairs calibrate the judge and become preference data for tuning the generator.</p>
+    <h3><i>First results</i>Validated against defects of known severity</h3>
+    <p>24 test clips with injected identity drift, motion jumps, wrong camera moves and flicker at graded severity. The reward ranks clip pairs in the true quality order 90.1% of the time across 233 pairs, stops 14 of 15 badly broken clips, accepts all 4 clean ones, and names the failing dimension for each rejection. The judge sees one image per clip instead of 48 frames.</p>
+    <h3><i>Next</i>Real generations, a model judge, human pairs</h3>
+    <p>Swap in ComfyUI clips from Flux and open video models, replace the heuristic judge with a multimodal model on the same nine-grid, and measure agreement with human pairwise preferences on a held-out set; then report cost per accepted clip before and after preference tuning.</p>
+   </div>
+   <div class="result"><div><b>90.1%</b><span>pairwise agreement, 233 pairs</span></div><div><b>14 of 15</b><span>badly broken clips stopped</span></div><div><b>4 of 4</b><span>clean clips accepted</span></div><div><b>1 vs 48</b><span>images per clip to the judge</span></div></div>
+  </div>
+  <aside class="panel" aria-label="Video reward model design">
+   <div class="pipe"><div><b>Temporal consistency</b> · motion stays coherent across the nine frames</div><div><b>Identity consistency</b> · the LoRA character stays the same person</div><div><b>Prompt and camera adherence</b> · the shot moves the way it was asked</div><div><b>Aesthetics</b> · composition, artifacts, flicker</div></div>
+   <div class="tiers"><div class="lo"><b>High reward</b>accepted</div><div class="md"><b>Borderline</b>human compares pairs</div><div class="hi"><b>Low reward</b>rejected with reason</div></div>
+   <p class="cap">Human pairs from the borderline band do double duty: they check the judge against people, and they are the preference data a DPO-style tuning step needs.</p>
+  </aside>
+ </div>
+</section>
+
+<section class="band cs">
+ <div class="wrap">
+  <h2>Publications and patents</h2>
+  <p class="lede" style="margin-bottom:18px">The research behind the systems above.</p>
+  <div class="pubs">
+   <div class="pub"><div class="st">Under review · IEEE Computational Intelligence Letters · 2026</div><p><b>A Generative Model-Enhanced Item-based Collaborative Filtering Mechanism with Multivariate Distribution Adaption</b></p></div>
+   <div class="pub"><div class="st">Under review · IEEE Computational Intelligence Letters · 2026</div><p><b>Latent Distribution-Guided LoRA: Low-Cost Adaptation of Small Language Models for Higher Accuracy and Coverage</b></p></div>
+   <div class="pub"><div class="st">Patent · 2024</div><p><b>Automated multi-dimensional LLM evaluation and cost-aware model routing</b></p></div>
+   <div class="pub"><div class="st">Patent</div><p><b>Nine-grid keyframe compression for multimodal video AI</b></p></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">Dan Zheng · +886-908-693-112 · mizk12238@gmail.com · M.S., National Taiwan University · <a href="../">Three production AI systems</a></div>
+</footer>
+
+<script>
+{
+ const f=document.getElementById('frames'),n=document.getElementById('nine');
+ const shades=[18,30,42,55,70,58,46,34,22];
+ f.innerHTML=shades.map((t,i)=>`<div style="--t:${t}" title="t${i+1}"></div>`).join('');
+ n.innerHTML=shades.map((t,i)=>`<div style="--t:${t}">t${i+1}</div>`).join('');
+}
+</script>
+</body>
+</html>
