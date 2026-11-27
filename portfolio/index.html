@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
    <a class="row" href="#evaluation" role="row"><div class="case">Evaluation &amp; routing<small>KKCompany · model selection</small></div><div class="big">Group<small>standard for model selection</small></div><div class="ins">Every new model meant a debate, and teams defaulted to the biggest one</div><div class="sys">Measure task difficulty, route each task to the cheapest model that passes (patented)</div></a>
    <a class="row" href="#distillation" role="row"><div class="case">Distill + align<small>DR.WU · post-training</small></div><div class="big">−60%<small>inference cost at 86% satisfaction</small></div><div class="ins">Frontier-model cost made a high-volume assistant unscalable</div><div class="sys">Distill into a small LoRA-tuned model, align it with real user feedback</div></a>
    <a class="row" href="#grounding" role="row"><div class="case">Grounded generation<small>China Times · newsroom</small></div><div class="big">+30%<small>editorial output, 200+ articles a day</small></div><div class="ins">In news, one hallucination costs more than the tool saves</div><div class="sys">Tie every claim to a source; let risk decide how much a human reviews</div></a>
-   <a class="row" href="#video-reward" role="row"><div class="case">Video reward model<small>Independent prototype · AIGC</small></div><div class="big">90.1%<small>ranking agreement, synthetic test set</small></div><div class="ins">Generated video outpaces human review</div><div class="sys">Score four failure modes from one nine-grid image, with an interactive demo</div></a>
+   <a class="row" href="#video-reward" role="row"><div class="case">Product video gate<small>Independent prototype · e-commerce AIGC</small></div><div class="big">13 of 13<small>product-altering clips stopped</small></div><div class="ins">AI product videos are made faster than anyone can check them</div><div class="sys">Check each clip against its listing photo: colour, shape, logo, quality, with an interactive demo</div></a>
   </div>
   <div class="lead" aria-label="Team leadership">
    <div class="stat"><b>5 → 25</b><span>engineers at BenQ, three sub-teams</span></div>
@@ -165,7 +165,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
     <div class="r"><div>Summary · medium</div><span>→</span><div class="m">mid model</div></div>
     <div class="r"><div>Multi-step reasoning · hard</div><span>→</span><div class="m">frontier model</div></div>
    </div>
-   <p class="cap">Illustrative tasks. For video generation, the same structure becomes a multi-dimensional reward model: temporal consistency, identity consistency, camera accuracy and aesthetics, each scored and weighted against cost per accepted clip.</p>
+   <p class="cap">Illustrative tasks. For video generation, the same structure becomes a multi-dimensional reward model: product colour, shape and logo fidelity plus visual quality, each scored and weighted against cost per published clip.</p>
   </aside>
  </div>
 </section>
@@ -225,26 +225,26 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <section class="band cs" id="video-reward">
  <div class="wrap grid">
   <div>
-   <h2>A reward model for generated video</h2>
+   <h2>A publishing gate for AI product videos</h2>
    <div class="tag">Independent project · working prototype on synthetic clips · <a href="../video-reward-demo/">open the interactive demo</a></div>
-   <div class="result first"><div><b>90.1%</b><span>pairwise agreement, 233 pairs</span></div><div><b>14 of 15</b><span>badly broken clips stopped</span></div><div><b>4 of 4</b><span>clean clips accepted</span></div><div><b>1 vs 48</b><span>images per clip to the judge</span></div></div>
+   <div class="result first"><div><b>13 of 13</b><span>clips that changed the product, stopped</span></div><div><b>9 of 9</b><span>auto-published clips truly fit to publish</span></div><div><b>92.5%</b><span>agreement with true quality order</span></div><div><b>1 call</b><span>per clip, via the nine-grid</span></div></div>
    <div class="steps">
-    <h3><i>Problem</i>Generation outpaces judgement</h3>
-    <p>Video generation teams can produce clips far faster than people can review them, and a single quality score hides why a clip fails: a face that drifts, motion that jumps, a camera move that ignores the prompt.</p>
-    <h3><i>Insight</i>Score each failure on its own, at a fraction of the cost</h3>
-    <p>The nine-grid packs a clip's timeline into one image, so a multimodal judge sees motion in a single call. The multi-dimensional evaluation turns each failure mode into its own score, so the reward says what to fix, not just whether to reject.</p>
-    <h3><i>Method</i>Generate, judge, reward, align</h3>
-    <p>Clips are generated in ComfyUI with Flux and open video models, using a LoRA-trained character so identity can be checked. Each clip is packed into a nine-grid and scored on four dimensions, then combined into a weighted reward. Borderline clips go to human pairwise comparison; those pairs calibrate the judge and become preference data for tuning the generator.</p>
+    <h3><i>Problem</i>Image-to-video makes product clips faster than anyone can check them</h3>
+    <p>A marketplace can turn every listing photo into a short product video. But a clip that changes the product's colour, warps its shape or garbles the logo misleads buyers, breaks marketplace AIGC rules and costs creators their commissions. Reviewing every clip by hand does not scale.</p>
+    <h3><i>Insight</i>Judge the clip against the listing, not against taste</h3>
+    <p>The listing photo is ground truth. Check the clip for the specific ways it can betray the product, each as its own score, so a blocked clip comes with a reason a seller understands. The nine-grid packs the clip into one image, so the judge reads it in a single call.</p>
+    <h3><i>Method</i>Four checks, three decisions</h3>
+    <p>Colour, shape and logo fidelity against the listing, plus visual quality. Any policy check below its floor escalates the clip on its own, because a clip that changes the product is unusable however good it looks. Clips land in publish, human review or block; review-band judgements become preference data for tuning the generator.</p>
     <h3><i>First results</i>Validated against defects of known severity</h3>
-    <p>24 test clips with injected identity drift, motion jumps, wrong camera moves and flicker at graded severity. The reward ranks clip pairs in the true quality order 90.1% of the time across 233 pairs, stops 14 of 15 badly broken clips, accepts all 4 clean ones, and names the failing dimension for each rejection. The judge sees one image per clip instead of 48 frames.</p>
-    <h3><i>Next</i>Real generations, a model judge, human pairs</h3>
-    <p>Swap in ComfyUI clips from Flux and open video models, replace the heuristic judge with a multimodal model on the same nine-grid, and measure agreement with human pairwise preferences on a held-out set; then report cost per accepted clip before and after preference tuning.</p>
+    <p>28 turntable clips of three products with injected colour drift, shape distortion, logo corruption and flicker. The gate stopped all 13 clips that changed the product, every auto-published clip was truly fit to publish, 9 of 12 fit clips went live with no human review and none were blocked, and pairwise ranking matched the true order 92.5% of the time.</p>
+    <h3><i>Next</i>Real image-to-video outputs and a model judge</h3>
+    <p>Run real generated product clips through the same gate, swap the image checks for a multimodal judge on the same sheet, and measure agreement with human reviewers on a held-out set; then track publishable-clip rate and cost per published clip as the generator is tuned.</p>
    </div>
   </div>
-  <aside class="panel" aria-label="Video reward model design">
-   <div class="pipe"><div><b>Temporal consistency</b> · motion stays coherent across the nine frames</div><div><b>Identity consistency</b> · the LoRA character stays the same person</div><div><b>Prompt and camera adherence</b> · the shot moves the way it was asked</div><div><b>Aesthetics</b> · composition, artifacts, flicker</div></div>
-   <div class="tiers"><div class="lo"><b>High reward</b>accepted</div><div class="md"><b>Borderline</b>human compares pairs</div><div class="hi"><b>Low reward</b>rejected with reason</div></div>
-   <p class="cap">Human pairs from the borderline band do double duty: they check the judge against people, and they are the preference data a DPO-style tuning step needs.</p>
+  <aside class="panel" aria-label="Publishing gate design">
+   <div class="pipe"><div><b>Colour</b> · same body colour as the listing</div><div><b>Shape</b> · no stretch, bulge or bend beyond a normal turn</div><div><b>Logo</b> · brand mark and label text intact and crisp</div><div><b>Quality</b> · no flicker, no noise</div></div>
+   <div class="tiers"><div class="lo"><b>Publish</b>matches the listing</div><div class="md"><b>Review</b>human compares</div><div class="hi"><b>Block</b>with the reason</div></div>
+   <p class="cap">Built around public e-commerce requirements: marketplace AIGC rules forbid changing a product's colour, shape or design, and e-commerce video-generation work measures success as the share of clips that can be deployed.</p>
   </aside>
  </div>
 </section>
